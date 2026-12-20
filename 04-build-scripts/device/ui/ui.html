@@ -379,6 +379,10 @@ body.embed .wrap{max-width:none;padding:0 8px 8px}
         <div><div class="lb">丢弃唤醒词音频</div><div class="ds">不把「小智小智」这截上行发给服务器</div></div>
         <div class="sw" id="swDw" onclick="tg('swDw','dropWake')"></div>
       </div>
+      <div class="row">
+        <div><div class="lb">麦克风串流到电脑</div><div class="ds">16k 音频经局域网 UDP 8899 广播，电脑跑 tools/mic-receiver.py + VB-CABLE 当麦克风</div></div>
+        <div class="sw" id="swMic" onclick="tg('swMic','micstream')"></div>
+      </div>
       <div class="note" id="chainNote">采集链路：—</div>
 
       <div class="ttl" style="margin-top:14px">行为</div>
@@ -1185,6 +1189,7 @@ function load() {
 
     // 开关
     setSw("swAlc", !!a.alc);
+    setSw("swMic", !!a.micstream);
     setSw("swDw", !!a.dropWake);
     setSw("swSnd", !!a.sound);
     setSw("swLog", !!a.log);
