@@ -533,6 +533,8 @@ public final class XzBootstrap {
         } catch (Throwable t) {
             Log.w(TAG, "alarm init: " + t);
         }
+        // fork: 麦克风 WiFi 串流（files/micstream_on 旗标决定开机是否自动开）
+        MicStream.init(app);
 
         // ---- 8) v1.3.99：web 控制台（激活码 / 状态 / 设置）----
         // 替代悬浮窗：局域网内任何浏览器可开 http://<音箱IP>:8088/
