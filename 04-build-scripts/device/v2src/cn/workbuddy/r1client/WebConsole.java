@@ -1065,6 +1065,15 @@ public final class WebConsole {
                 }
                 return Alarm.mcp(op.substring(6), a);
             }
+            if ("micstream".equals(op)) {
+                // fork: 麦克风 WiFi 串流开关 ?op=micstream&on=1|0（不带 on = 查状态）
+                String on = q.get("on");
+                if (on == null) {
+                    return MicStream.isEnabled() ? "麦克风串流: 开 (UDP :" + MicStream.PORT + ")"
+                            : "麦克风串流: 关";
+                }
+                return MicStream.setEnabled("1".equals(on) || "on".equals(on), true);
+            }
             if ("reload".equals(op)) {
                 PlayerBridge.reloadIndex();
                 return "索引重载中";
