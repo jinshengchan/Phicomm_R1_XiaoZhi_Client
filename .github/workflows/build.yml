@@ -19,7 +19,9 @@ jobs:
           curl -sL -o /tmp/platform.zip https://dl.google.com/android/repository/platform-35_r02.zip
           unzip -q -o /tmp/platform.zip -d /tmp/platform
           cp /tmp/platform/android-35/android.jar tools/android.jar
-          curl -sL -o tools/r8.jar https://repo1.maven.org/maven2/com/android/tools/r8/8.5.35/r8-8.5.35.jar
+          curl -sL -o /tmp/cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q -o /tmp/cmdtools.zip -d /tmp/cmdtools
+          cp /tmp/cmdtools/cmdline-tools/lib/r8.jar tools/r8.jar
           cd tools/smali
           for a in smali baksmali dexlib2 util; do
             curl -sL -o $a.jar https://repo1.maven.org/maven2/org/smali/$a/2.5.2/$a-2.5.2.jar
