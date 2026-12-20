@@ -1124,6 +1124,7 @@ public final class AudioCapture {
                     lastLoopFrameMs = SystemClock.elapsedRealtime();
                     System.arraycopy(acc, 0, stereoOut, 0, rawFrameBytes);
                     pushPreroll(monoOut);
+                    MicStream.offer(monoOut, FRAME_BYTES); // fork: 麦克风 WiFi 串流（默认关）
                     FrameListener l = listener;
                     if (l != null) {
                         try {
