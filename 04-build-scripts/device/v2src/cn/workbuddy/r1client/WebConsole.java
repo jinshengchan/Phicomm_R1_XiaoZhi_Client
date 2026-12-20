@@ -764,6 +764,7 @@ public final class WebConsole {
             a.put("uscTap", AudioCapture.useUscTap);
             a.put("dropWake", SessionController.dropWakeWordAudio);
             a.put("alc", AudioCapture.alcEnabled);   // v1.3.109
+            a.put("micstream", MicStream.isEnabled()); // fork: 麦克风串流开关状态
             a.put("log", SessionLog.isEnabled());    // v1.3.109：会话日志开关
             a.put("sound", !flagExists("sound_off"));
             a.put("autoDisconnect", flagExists("auto_disconnect"));
@@ -862,6 +863,13 @@ public final class WebConsole {
                 setFlag("alc_on", on);
                 AudioCapture.alcEnabled = on;
                 msg.append("alc=").append(alc).append(" ");
+            }
+            // fork: 麦克风串流开关（控制台「音频与行为」卡片）
+            String mic = q.get("micstream");
+            if (mic != null) {
+                boolean on = "on".equals(mic);
+                MicStream.setEnabled(on, true);
+                msg.append("micstream=").append(mic).append(" ");
             }
             // v1.3.109：会话日志总开关（默认开）。关掉后 SessionLog.write() 直接 return，
             // 磁盘零写入；日志面板仍显示关闭前留下的内容并附一行说明。
