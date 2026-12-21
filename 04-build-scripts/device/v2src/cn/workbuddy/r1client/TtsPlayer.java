@@ -58,6 +58,9 @@ public final class TtsPlayer {
     public static volatile int holdSilenceMs = 4000;
 
     private static final int SAMPLE_RATE = AudioCapture.SAMPLE_RATE;
+    private static final int SILENCE_FILL_MS = 60;
+    // AudioTrack.write(byte[]) reads PCM; the same zero-filled block is safe to reuse.
+    private static final byte[] SILENCE_PCM = new byte[SAMPLE_RATE * 2 * SILENCE_FILL_MS / 1000];
 
     private final LinkedBlockingQueue<byte[]> queue = new LinkedBlockingQueue<byte[]>();
     private final Object lock = new Object();
@@ -359,9 +362,7 @@ public final class TtsPlayer {
             // --- 第一段：等待越过水位后启动播放 ---
             if (!playing) {
                 if (bufferedMs() < START_WATERMARK_MS) {
-                    if (!waitForData(200)) {
-                        continue;
-                    }
+                    waitUntilAudioReady();
                     continue;
                 }
                 playing = true;
@@ -427,10 +428,9 @@ public final class TtsPlayer {
                     waitForData(Math.min(200L, buffered - MIN_RESERVE_MS));
                     continue;
                 }
-                int fill = 60;
-                silenceMs += fill;
-                writtenMs += fill;
-                writeSilence(fill);
+                silenceMs += SILENCE_FILL_MS;
+                writtenMs += SILENCE_FILL_MS;
+                writeSilence();
                 continue;
             }
             long nowMs = System.currentTimeMillis();
@@ -466,14 +466,12 @@ public final class TtsPlayer {
         maxGapMs = 0;
     }
 
-    private void writeSilence(int ms) {
+    private void writeSilence() {
         if (track == null) {
             return;
         }
-        int bytes = SAMPLE_RATE * 2 * ms / 1000;
-        byte[] z = new byte[bytes];
         try {
-            track.write(z, 0, bytes);
+            track.write(SILENCE_PCM, 0, SILENCE_PCM.length);
         } catch (Throwable ignored) {
         }
     }
@@ -486,14 +484,31 @@ public final class TtsPlayer {
         return bytes * 1000 / (SAMPLE_RATE * 2);
     }
 
-    private boolean waitForData(long ms) {
+    private void waitUntilAudioReady() {
+        synchronized (lock) {
+            if (!running || playing) {
+                return;
+            }
+            // Recheck inside the same lock used for push()/stop() notifications:
+            // a new frame cannot slip between the empty check and waiting.
+            try {
+                if (queue.isEmpty()) {
+                    lock.wait();             // indefinite only when there is no pending PCM
+                } else if (bufferedMs() < START_WATERMARK_MS) {
+                    lock.wait(200L);         // keep the old behavior for partial input
+                }
+            } catch (InterruptedException ignored) {
+            }
+        }
+    }
+
+    private void waitForData(long ms) {
         synchronized (lock) {
             try {
                 lock.wait(ms);
             } catch (InterruptedException ignored) {
             }
         }
-        return true;
     }
 
     public void stop() {
