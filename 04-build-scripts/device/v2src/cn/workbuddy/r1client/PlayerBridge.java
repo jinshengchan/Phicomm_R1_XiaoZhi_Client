@@ -10988,7 +10988,7 @@ public final class PlayerBridge {
     }
 
     private static String[] liveNowRow() {
-        JSONObject p = playerLiveQueue(0);
+        JSONObject p = playerLiveQueue(1); // Existing player window is centred on cur; n stays global.
         if (p == null) {
             return null;
         }
@@ -12144,7 +12144,7 @@ public final class PlayerBridge {
      */
     public static String liveRadioNow() {
         try {
-            JSONObject p = playerLiveQueue(0);
+            JSONObject p = playerLiveQueue(1); // Existing player window is centred on cur; n stays global.
             if (p == null) {
                 return null;
             }
@@ -12399,7 +12399,7 @@ public final class PlayerBridge {
      */
     public static String playerFingerprint() {
         try {
-            String js = httpGet("http://127.0.0.1:8080/api/status", 1200, 262144, 2000);
+            String js = httpGet("http://127.0.0.1:8080/api/status?progress=1", 1200, 262144, 2000);
             if (js == null || js.length() == 0) {
                 return "";
             }

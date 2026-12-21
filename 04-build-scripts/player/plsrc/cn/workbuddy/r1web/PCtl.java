@@ -1772,6 +1772,18 @@ public final class PCtl {
         return o;
     }
 
+    /** Same stale outcome as status.music for the unambiguous empty, stopped case.
+     *  Don't skip position sampling: phase() also reconciles an externally resumed player. */
+    public static synchronized boolean emptyIdleForProgress() {
+        try {
+            if (!queue.isEmpty() || song() != null || playingUi()) return false;
+            samplePos();
+            return "idle".equals(phase());
+        } catch (Throwable ignored) {
+            return false; // uncertain/transition: build exactly the regular status instead
+        }
+    }
+
     /** 队列摘要（给 /api/status 用）：不带列表，避免上千首每轮都传。 */
     public static synchronized JSONObject queueBrief() {
         JSONObject o = new JSONObject();

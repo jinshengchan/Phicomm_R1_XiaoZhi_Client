@@ -285,7 +285,7 @@ public final class WebSrv {
             return;
         }
         if (path.equals("/api/status")) {
-            json(os, statusJson().toString());
+            json(os, progressStatus("1".equals(q.get("progress"))));
             return;
         }
         /* ★ pl-1.6.66：收藏里「本地库没有、导入时也没搜过源」的那批歌，排进播放
@@ -1799,6 +1799,13 @@ public final class WebSrv {
     }
 
     /* ---------------- 状态 ---------------- */
+
+    // Only the device progress probe opts in. Old clients and the visible status page
+    // still receive the complete object; old players simply ignore the query parameter.
+    static String progressStatus(boolean probe) {
+        if (probe && PCtl.emptyIdleForProgress()) return "{\"music\":{\"stale\":true}}";
+        return statusJson().toString();
+    }
 
     /**
      * 组装成 **device 8088 同构**的 status —— 页面搬过来不用改就能渲染。
